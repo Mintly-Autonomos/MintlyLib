@@ -13,21 +13,21 @@ import {
   subscriptionTiers,
 } from './subscription'
 
-describe('preços dos planos (R$ 149,90/mês; 3 meses 5%, 6 meses 10%, 12 meses 15%)', () => {
-  it('1 mês: R$ 149,90 sem desconto', () => {
-    expect(subscriptionPlanPrice(1)).toEqual({ tier: 'basic', months: 1, days: 30, discountPercent: 0, listCents: 14990, totalCents: 14990, perMonthCents: 14990 })
+describe('preços dos planos (R$ 199/mês; 3 meses 5%, 6 meses 10%, 12 meses 15%)', () => {
+  it('1 mês: R$ 199 sem desconto', () => {
+    expect(subscriptionPlanPrice(1)).toEqual({ tier: 'basic', months: 1, days: 30, discountPercent: 0, listCents: 19900, totalCents: 19900, perMonthCents: 19900 })
   })
 
-  it('3 meses: 5% → R$ 427,22 (42721,5 arredonda para cima)', () => {
-    expect(subscriptionPlanPrice(3)).toMatchObject({ discountPercent: 5, listCents: 44970, totalCents: 42722, perMonthCents: 14241 })
+  it('3 meses: 5% → R$ 567,15', () => {
+    expect(subscriptionPlanPrice(3)).toMatchObject({ discountPercent: 5, listCents: 59700, totalCents: 56715, perMonthCents: 18905 })
   })
 
-  it('6 meses: 10% → R$ 809,46', () => {
-    expect(subscriptionPlanPrice(6)).toMatchObject({ discountPercent: 10, listCents: 89940, totalCents: 80946, perMonthCents: 13491 })
+  it('6 meses: 10% → R$ 1.074,60', () => {
+    expect(subscriptionPlanPrice(6)).toMatchObject({ discountPercent: 10, listCents: 119400, totalCents: 107460, perMonthCents: 17910 })
   })
 
-  it('12 meses: 15% → R$ 1.528,98', () => {
-    expect(subscriptionPlanPrice(12)).toMatchObject({ discountPercent: 15, listCents: 179880, totalCents: 152898, perMonthCents: 12742 })
+  it('12 meses: 15% → R$ 2.029,80', () => {
+    expect(subscriptionPlanPrice(12)).toMatchObject({ discountPercent: 15, listCents: 238800, totalCents: 202980, perMonthCents: 16915 })
   })
 
   it('o total é sempre um número inteiro de centavos', () => {
@@ -41,24 +41,24 @@ describe('preços dos planos (R$ 149,90/mês; 3 meses 5%, 6 meses 10%, 12 meses 
   })
 })
 
-describe('preços do Pro (R$ 229,90/mês, mesmos descontos por quantidade)', () => {
-  it('1 mês: R$ 229,90 sem desconto', () => {
-    expect(subscriptionPlanPrice(1, 'pro')).toEqual({ tier: 'pro', months: 1, days: 30, discountPercent: 0, listCents: 22990, totalCents: 22990, perMonthCents: 22990 })
+describe('preços do Premium (R$ 279/mês, mesmos descontos por quantidade)', () => {
+  it('1 mês: R$ 279 sem desconto', () => {
+    expect(subscriptionPlanPrice(1, 'pro')).toEqual({ tier: 'pro', months: 1, days: 30, discountPercent: 0, listCents: 27900, totalCents: 27900, perMonthCents: 27900 })
   })
 
-  it('3 meses: 5% → R$ 655,22', () => {
-    expect(subscriptionPlanPrice(3, 'pro')).toMatchObject({ discountPercent: 5, listCents: 68970, totalCents: 65522 })
+  it('3 meses: 5% → R$ 795,15', () => {
+    expect(subscriptionPlanPrice(3, 'pro')).toMatchObject({ discountPercent: 5, listCents: 83700, totalCents: 79515 })
   })
 
-  it('6 meses: 10% → R$ 1.241,46', () => {
-    expect(subscriptionPlanPrice(6, 'pro')).toMatchObject({ discountPercent: 10, listCents: 137940, totalCents: 124146 })
+  it('6 meses: 10% → R$ 1.506,60', () => {
+    expect(subscriptionPlanPrice(6, 'pro')).toMatchObject({ discountPercent: 10, listCents: 167400, totalCents: 150660 })
   })
 
-  it('12 meses: 15% → R$ 2.344,98', () => {
-    expect(subscriptionPlanPrice(12, 'pro')).toMatchObject({ discountPercent: 15, listCents: 275880, totalCents: 234498, perMonthCents: 19542 })
+  it('12 meses: 15% → R$ 2.845,80', () => {
+    expect(subscriptionPlanPrice(12, 'pro')).toMatchObject({ discountPercent: 15, listCents: 334800, totalCents: 284580, perMonthCents: 23715 })
   })
 
-  it('o total é sempre inteiro e o Pro custa mais que o Básico em todos os planos', () => {
+  it('o total é sempre inteiro e o Premium custa mais que o Basic em todos os planos', () => {
     const pro = subscriptionPlans('pro')
     const basic = subscriptionPlans('basic')
     pro.forEach((p, i) => {
@@ -67,16 +67,16 @@ describe('preços do Pro (R$ 229,90/mês, mesmos descontos por quantidade)', () 
     })
   })
 
-  it('subscriptionTiers lista Básico e Pro, cada um com os 4 planos', () => {
+  it('subscriptionTiers lista Basic e Premium, cada um com os 4 planos', () => {
     const tiers = subscriptionTiers()
     expect(tiers.map((t) => [t.tier, t.label, t.monthlyCents])).toEqual([
-      ['basic', 'Básico', 14990],
-      ['pro', 'Pro', 22990],
+      ['basic', 'Basic', 19900],
+      ['pro', 'Premium', 27900],
     ])
     tiers.forEach((t) => expect(t.plans.map((p) => p.months)).toEqual([1, 3, 6, 12]))
   })
 
-  it('vagas de funcionário: Básico 5, Pro 20; sem tipo conhecido vale o Básico', () => {
+  it('vagas de funcionário: Basic 5, Premium 20; sem tipo conhecido vale o Basic', () => {
     expect(SUBSCRIPTION_MEMBER_LIMIT).toEqual({ basic: 5, pro: 20 })
     expect(memberLimitForTier('basic')).toBe(5)
     expect(memberLimitForTier('pro')).toBe(20)
@@ -141,7 +141,7 @@ describe('computeSubscriptionState', () => {
     expect(computeSubscriptionState(inMs(-DAY), now, 'pro').tier).toBe('pro')
   })
 
-  it('conta com data mas sem tipo gravado (liberada à mão) é Básico; tipo inválido também', () => {
+  it('conta com data mas sem tipo gravado (liberada à mão) é Basic; tipo inválido também', () => {
     expect(computeSubscriptionState(inMs(10 * DAY), now).tier).toBe('basic')
     expect(computeSubscriptionState(inMs(10 * DAY), now, 'premium').tier).toBe('basic')
   })
@@ -192,14 +192,14 @@ describe('applySubscriptionPurchase (troca de tipo não dá desconto e conta de 
     expect(r.startedAt.toISOString()).toBe(in10Days.toISOString())
   })
 
-  it('upgrade com tempo sobrando: o Pro começa HOJE e o que sobrava do Básico não é somado', () => {
+  it('upgrade com tempo sobrando: o Premium começa HOJE e o que sobrava do Basic não é somado', () => {
     const r = applySubscriptionPurchase({ endsAt: in10Days, tier: 'basic' }, { tier: 'pro', months: 1 }, now)
     expect(r).toMatchObject({ tier: 'pro', replacedActive: true })
     expect(r.endsAt.toISOString()).toBe('2026-11-29T12:00:00.000Z') // hoje + 30 dias
     expect(r.startedAt.toISOString()).toBe(now.toISOString())
   })
 
-  it('downgrade com tempo sobrando: mesma regra (começa hoje, sem crédito pelo Pro que sobrava)', () => {
+  it('downgrade com tempo sobrando: mesma regra (começa hoje, sem crédito pelo Premium que sobrava)', () => {
     const r = applySubscriptionPurchase({ endsAt: new Date('2027-03-30T12:00:00Z'), tier: 'pro' }, { tier: 'basic', months: 3 }, now)
     expect(r).toMatchObject({ tier: 'basic', replacedActive: true })
     expect(r.endsAt.toISOString()).toBe('2027-01-28T12:00:00.000Z') // hoje + 90 dias
@@ -217,7 +217,7 @@ describe('applySubscriptionPurchase (troca de tipo não dá desconto e conta de 
     expect(r.endsAt.toISOString()).toBe('2027-04-28T12:00:00.000Z') // hoje + 180 dias
   })
 
-  it('conta ativa sem tipo gravado conta como Básico: renovar Básico soma, comprar Pro troca', () => {
+  it('conta ativa sem tipo gravado conta como Basic: renovar Basic soma, comprar Premium troca', () => {
     expect(applySubscriptionPurchase({ endsAt: in10Days }, { tier: 'basic', months: 1 }, now).replacedActive).toBe(false)
     expect(applySubscriptionPurchase({ endsAt: in10Days }, { tier: 'pro', months: 1 }, now).replacedActive).toBe(true)
   })
