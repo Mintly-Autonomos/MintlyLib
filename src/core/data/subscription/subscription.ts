@@ -6,7 +6,7 @@ const s = new Sapphire()
 export const SUBSCRIPTION_PLAN_MONTHS = [1, 3, 6, 12] as const
 export type SubscriptionPlanMonths = (typeof SUBSCRIPTION_PLAN_MONTHS)[number]
 
-/** Tipos de assinatura. O Pro ainda não tem vantagens extras: elas virão depois, por cima deste campo. */
+/** Tipos de assinatura. O Premium (`pro`) ainda não tem vantagens extras: elas virão depois, por cima deste campo. */
 export const SUBSCRIPTION_TIERS = ['basic', 'pro'] as const
 export type SubscriptionTier = (typeof SUBSCRIPTION_TIERS)[number]
 
@@ -14,8 +14,8 @@ export type SubscriptionTier = (typeof SUBSCRIPTION_TIERS)[number]
 export const DEFAULT_SUBSCRIPTION_TIER: SubscriptionTier = 'basic'
 
 export const SUBSCRIPTION_TIER_LABEL: Record<SubscriptionTier, string> = {
-  basic: 'Básico',
-  pro: 'Pro',
+  basic: 'Basic',
+  pro: 'Premium',
 }
 
 /**
@@ -27,7 +27,7 @@ export const SUBSCRIPTION_MEMBER_LIMIT: Record<SubscriptionTier, number> = {
   pro: 20,
 }
 
-/** Vagas de funcionário de um tipo; sem tipo conhecido vale o padrão (Básico), igual ao resto da assinatura. */
+/** Vagas de funcionário de um tipo; sem tipo conhecido vale o padrão (Basic), igual ao resto da assinatura. */
 export function memberLimitForTier (tier?: SubscriptionTier | null): number {
   return SUBSCRIPTION_MEMBER_LIMIT[tier ?? DEFAULT_SUBSCRIPTION_TIER]
 }
@@ -43,10 +43,10 @@ export const SUBSCRIPTION_PLAN_DAYS: Record<SubscriptionPlanMonths, number> = {
   12: 365,
 }
 
-/** Valor base de um mês de cada tipo, em centavos (Básico R$ 149,90; Pro R$ 229,90). Dinheiro sempre em centavos inteiros. */
+/** Valor base de um mês de cada tipo, em centavos (Basic R$ 199; Premium R$ 279, pelo BC). Dinheiro sempre em centavos inteiros. */
 export const SUBSCRIPTION_MONTHLY_PRICE_CENTS: Record<SubscriptionTier, number> = {
-  basic: 14990,
-  pro: 22990,
+  basic: 19900,
+  pro: 27900,
 }
 
 /** Desconto (em %) sobre o valor cheio de cada plano. É o mesmo para todos os tipos. */
@@ -206,7 +206,7 @@ export const subscriptionCheckoutSchema = s.object({
 
 export interface SubscriptionCheckoutRequest {
   months: SubscriptionPlanMonths
-  /** Omitido = Básico. */
+  /** Omitido = Basic. */
   tier?: SubscriptionTier
   /**
    * Renovação automática: o provedor cobra de novo a cada ciclo do plano (30, 90, 180 ou 365 dias) no mesmo
