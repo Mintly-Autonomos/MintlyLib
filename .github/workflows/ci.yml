@@ -115,14 +115,14 @@ jobs:
           github.event.pull_request.head.ref == 'staging'
         run: |
           BASE=$(node -p "require('./package.json').version" | sed 's/-preview$//')
-          npm version "$BASE" -m "chore(release): %s [skip ci]"
+          npm version "$BASE" -m "chore(release): %s"
 
       - name: Bump de versão (feature → main)
         if: >
           github.event.pull_request.base.ref == 'main' &&
           github.event.pull_request.head.ref != 'staging'
         run: |
-          npm version ${{ steps.bump.outputs.type }} -m "chore(release): %s [skip ci]"
+          npm version ${{ steps.bump.outputs.type }} -m "chore(release): %s"
 
       - name: Bump de versão (staging — sufixo -preview)
         if: github.event.pull_request.base.ref == 'staging'
@@ -139,10 +139,29 @@ jobs:
           npm version ${{ steps.bump.outputs.type }} --no-git-tag-version
           NEXT=$(node -p "require('./package.json').version")
           git checkout -- package.json package-lock.json
-          npm version "${NEXT}-preview" -m "chore(release): %s [skip ci]"
+          npm version "${NEXT}-preview" -m "chore(release): %s"
 
+      # Os commits de versão NÃO levam [skip ci]. Quando a staging terminava num
+      # "chore(release): X [skip ci]", o PR staging → main herdava o marcador e o
+      # GitHub não rodava nenhum job dele: nem a promoção nem a publicação da latest.
+      # Não há risco de loop: o push abaixo usa o GITHUB_TOKEN, que não dispara workflows.
       - name: Push do commit e tag de versão
         run: git push --follow-tags origin HEAD:${{ github.event.pull_request.base.ref }}
+
+      - name: Trazer a versão da main de volta para a staging (promoção)
+        # Sem isso a próxima promoção conflita no package.json: a main fica em X.Y.Z e a
+        # staging segue para A.B.C-preview a partir de X.Y.Z-preview. Em conflito, vale a
+        # staging (-X ours), que já está à frente. Não bloqueia a publicação se falhar.
+        if: >
+          github.event.pull_request.base.ref == 'main' &&
+          github.event.pull_request.head.ref == 'staging'
+        continue-on-error: true
+        run: |
+          MAIN_SHA=$(git rev-parse HEAD)
+          git fetch origin staging
+          git checkout -B staging FETCH_HEAD
+          git merge -X ours --no-ff -m "chore(release): main → staging após a promoção" "$MAIN_SHA"
+          git push origin HEAD:staging
 
   publish:
     name: Publish to npm
