@@ -5,6 +5,20 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.0.0] - fase 2 (em andamento)
+
+A série **3.x** é a fase 2 do Mintly (estoque, pedidos, painel do sistema e contabilidade).
+A série **2.x** é a v1 (financeiro, previsões, assinatura); a última versão dela é a 2.40.
+A troca de major marca a fase, não uma quebra: os contratos da v1 continuam iguais.
+
+### Added
+- Estoque: `StockUnit`/`PurchaseUnit` com conversão para g/ml/un, `stockItemSchema`, `stockLotSchema`,
+  `stockPurchaseSchema` (frete e transporte obrigatórios), `stockMoveSchema` e `stockAdjustmentInsertSchema`.
+- Regras: rateio de frete/transporte por valor, custo por unidade com e sem frete, FEFO (`pickFefo`),
+  resumo de lotes e vencimento pelo dia de São Paulo (`expiryState`).
+- Formatação: `formatStockQty` e `formatUnitCost` (custo sempre com 2 casas, por kg/L/un).
+- `StockClient` (`/stock`) no `MasterClient`.
+
 ## [1.2.0] - 2026-06-10
 
 ### Added
