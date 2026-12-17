@@ -11,6 +11,7 @@ import {
   DashboardClient,
   SubscriptionClient,
   AiClient,
+  StockClient,
 } from '../../clients'
 
 export class MasterClient {
@@ -26,6 +27,7 @@ export class MasterClient {
   dashboardClient: DashboardClient
   subscriptionClient: SubscriptionClient
   aiClient: AiClient
+  stockClient: StockClient
 
   constructor () {
     this.authClient = new AuthClient()
@@ -40,5 +42,6 @@ export class MasterClient {
     this.dashboardClient = new DashboardClient()
     this.subscriptionClient = new SubscriptionClient()
     this.aiClient = new AiClient()
+    this.stockClient = new StockClient()
   }
 }
