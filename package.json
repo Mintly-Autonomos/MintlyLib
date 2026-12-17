@@ -1,6 +1,6 @@
 {
   "name": "mintly-lib",
-  "version": "3.0.0-preview",
+  "version": "3.1.0-preview",
   "description": "Mintly Library",
   "main": "build/index.js",
   "types": "build/index.d.ts",
