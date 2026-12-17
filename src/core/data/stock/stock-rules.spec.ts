@@ -1,5 +1,5 @@
 import { allocateExtraCosts, daysUntilExpiry, expiryState, itemUnitCosts, pickFefo, sortFefo, summarizeLots } from './stock-rules'
-import { PurchaseUnit, StockUnit, displayUnitOf, purchaseUnitsFor, toBaseQty } from './stock-unit'
+import { PurchaseUnit, StockUnit, displayUnitOf, formatStockQty, formatUnitCost, purchaseUnitsFor, toBaseQty } from './stock-unit'
 
 describe('unidades', () => {
   it('converte a compra para a unidade-base', () => {
@@ -19,6 +19,21 @@ describe('unidades', () => {
     expect(purchaseUnitsFor(StockUnit.Unit)).toEqual([PurchaseUnit.Un])
     expect(displayUnitOf(StockUnit.Gram)).toEqual({ unit: 'kg', factor: 1000 })
     expect(displayUnitOf(StockUnit.Unit)).toEqual({ unit: 'un', factor: 1 })
+  })
+})
+
+describe('exibição (custo sempre com 2 casas)', () => {
+  it('quantidade legível', () => {
+    expect(formatStockQty(10000, StockUnit.Gram)).toBe('10 kg')
+    expect(formatStockQty(250, StockUnit.Gram)).toBe('250 g')
+    expect(formatStockQty(1500, StockUnit.Milliliter)).toBe('1,5 L')
+    expect(formatStockQty(12, StockUnit.Unit)).toBe('12 un')
+  })
+
+  it('custo por kg, L ou un com 2 casas', () => {
+    expect(formatUnitCost(0.1, StockUnit.Gram).replace(/\s/g, ' ')).toBe('R$ 100,00/kg')
+    expect(formatUnitCost(0.011111, StockUnit.Gram).replace(/\s/g, ' ')).toBe('R$ 11,11/kg')
+    expect(formatUnitCost(0.333333, StockUnit.Unit).replace(/\s/g, ' ')).toBe('R$ 0,33/un')
   })
 })
 

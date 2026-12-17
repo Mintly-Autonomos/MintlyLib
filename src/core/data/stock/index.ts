@@ -10,6 +10,8 @@ export {
   roundQty,
   roundUnitCost,
   roundMoney,
+  formatStockQty,
+  formatUnitCost,
 } from './stock-unit'
 export {
   stockItemSchema,

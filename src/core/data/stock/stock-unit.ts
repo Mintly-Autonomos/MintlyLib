@@ -77,3 +77,24 @@ export function roundUnitCost (n: number): number {
 export function roundMoney (n: number): number {
   return Math.round(n * 100) / 100
 }
+
+const qtyFmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 })
+
+/** Quantidade legível: 10000 g → "10 kg", 250 g → "250 g", 1500 ml → "1,5 L", 12 un → "12 un". */
+export function formatStockQty (qtyBase: number, base: StockUnit | string): string {
+  const abs = Math.abs(qtyBase)
+  if (base === StockUnit.Gram && abs >= 1000) return `${qtyFmt.format(roundQty(qtyBase / 1000))} kg`
+  if (base === StockUnit.Milliliter && abs >= 1000) return `${qtyFmt.format(roundQty(qtyBase / 1000))} L`
+  return `${qtyFmt.format(roundQty(qtyBase))} ${base === StockUnit.Unit ? 'un' : base}`
+}
+
+const brl2 = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/**
+ * Custo por unidade de leitura, SEMPRE com 2 casas (pedido do Nathan): R$ 0,1/g → "R$ 100,00/kg". O custo
+ * guardado tem 6 casas por unidade-base; só a exibição arredonda.
+ */
+export function formatUnitCost (unitCostBase: number, base: StockUnit | string): string {
+  const { unit, factor } = displayUnitOf(base as StockUnit)
+  return `${brl2.format(roundMoney(unitCostBase * factor))}/${unit}`
+}
