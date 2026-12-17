@@ -3,7 +3,7 @@ import { MenuItemClient } from './menu-item-client'
 describe('MenuItemClient', () => {
   beforeAll(() => { process.env.BACK_END_URL = 'http://api.test' })
   const headers = { env: 'staging', authorization: 'Bearer t' } as any
-  const spy = (client: any, method: 'get' | 'post' | 'patch' | 'put') => jest.spyOn(client.http.connection, method).mockResolvedValue({ data: { payload: {} } } as any)
+  const spy = (client: any, method: 'get' | 'post' | 'patch' | 'put' | 'delete') => jest.spyOn(client.http.connection, method).mockResolvedValue({ data: { payload: {} } } as any)
 
   it('insert → POST /', async () => {
     const c = new MenuItemClient()
@@ -50,6 +50,21 @@ describe('MenuItemClient', () => {
     await c.reactivateUpdate('m1', headers)
     expect(patch).toHaveBeenNthCalledWith(1, '/m1/inactivate', undefined, expect.anything())
     expect(patch).toHaveBeenNthCalledWith(2, '/m1/reactivate', undefined, expect.anything())
+  })
+
+  it('ficha técnica e foto (fase 2)', async () => {
+    const c = new MenuItemClient()
+    const put = spy(c, 'put')
+    const get = spy(c, 'get')
+    const del = spy(c, 'delete')
+    await c.updateRecipe('m1', [{ stockItemId: 's1', qty: 150 }], headers)
+    await c.photo('m1', headers)
+    await c.updatePhoto('m1', 'data:image/jpeg;base64,AA==', headers)
+    await c.removePhoto('m1', headers)
+    expect(put).toHaveBeenCalledWith('/m1/recipe', { recipe: [{ stockItemId: 's1', qty: 150 }] }, expect.anything())
+    expect(get).toHaveBeenCalledWith('/m1/photo', expect.anything())
+    expect(put).toHaveBeenCalledWith('/m1/photo', { photo: 'data:image/jpeg;base64,AA==' }, expect.anything())
+    expect(del).toHaveBeenCalledWith('/m1/photo', expect.anything())
   })
 
   it('não expõe findById/delete (a rota não tem)', () => {

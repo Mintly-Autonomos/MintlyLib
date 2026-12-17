@@ -11,6 +11,7 @@ import type {
   MenuItemUpdateRequest,
 } from '../core/data/menu/menu-item-response'
 import type { MenuCategoryProfile, MenuCategoryProfilesResponse } from '../core/data/menu/sales-profile'
+import type { MenuItemPhotoResult, RecipeLine } from '../core/data/menu/menu-recipe'
 
 /**
  * Cardápio (pratos com preço). A rota /menu-items NÃO expõe GET /:id nem DELETE (só inativação).
@@ -65,6 +66,33 @@ export class MenuItemClient implements Findable<MenuItem>, Listable<MenuItem> {
   /** Pratos ativos com o preço sem revisão há PRICE_REVIEW_ALERT_DAYS dias ou mais. Read-only. */
   async priceAlerts (headers: Headers): Promise<ResponseDto<MenuItemPriceAlert[]>> {
     const response = await this.http.connection.get<ResponseDto<MenuItemPriceAlert[]>>('/price-alerts', withHeaders(headers))
+    return response.data
+  }
+
+  /**
+   * Troca a ficha técnica do prato (fase 2). A API calcula o custo pela ficha e o devolve no prato.
+   * Lista vazia remove a ficha: o custo fica o último calculado e volta a ser digitado.
+   */
+  async updateRecipe (id: string, recipe: RecipeLine[], headers: Headers): Promise<ResponseDto<MenuItem>> {
+    const response = await this.http.connection.put<ResponseDto<MenuItem>>(`/${id}/recipe`, { recipe }, withHeaders(headers))
+    return response.data
+  }
+
+  /** Foto do prato (data URL), ou `photo: null` quando não tem. */
+  async photo (id: string, headers: Headers): Promise<ResponseDto<MenuItemPhotoResult>> {
+    const response = await this.http.connection.get<ResponseDto<MenuItemPhotoResult>>(`/${id}/photo`, withHeaders(headers))
+    return response.data
+  }
+
+  /** Troca a foto do prato (JPG, PNG ou WebP, até 512 KB; o navegador comprime antes). */
+  async updatePhoto (id: string, photo: string, headers: Headers): Promise<ResponseDto<MenuItemPhotoResult>> {
+    const response = await this.http.connection.put<ResponseDto<MenuItemPhotoResult>>(`/${id}/photo`, { photo }, withHeaders(headers))
+    return response.data
+  }
+
+  /** Remove a foto do prato. */
+  async removePhoto (id: string, headers: Headers): Promise<ResponseDto<MenuItemPhotoResult>> {
+    const response = await this.http.connection.delete<ResponseDto<MenuItemPhotoResult>>(`/${id}/photo`, withHeaders(headers))
     return response.data
   }
 
