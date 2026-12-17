@@ -60,6 +60,18 @@ export interface AiInsightsResponse extends AiUsage {
   cached: boolean
 }
 
+/** Corpo do `POST /ai/pantry`: o mês dos números mensais da Despensa (`AAAA-MM`); ausente = mês atual. */
+export const aiPantryRequestSchema = s.object({
+  month: s.string().optional(),
+})
+export type AiPantryRequest = Infer<typeof aiPantryRequestSchema>
+
+/** Texto novo dos cards da Despensa. `index` é a posição do card em `PantryReport.cards`. */
+export interface AiPantryResponse extends AiUsage {
+  texts: AiInsightText[]
+  cached: boolean
+}
+
 export interface AiPriceSuggestion extends AiUsage {
   menuItemId: string
   name: string

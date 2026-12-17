@@ -35,6 +35,8 @@ describe('StockClient', () => {
     await c.cancelPurchase('p1', headers)
     await c.adjust({ stockItemId: 'i1', kind: 'loss' as any, qty: 1 }, headers)
     await c.alerts(headers)
+    await c.pantry(headers, '2026-12')
+    expect(get).toHaveBeenCalledWith('/pantry', expect.objectContaining({ params: { month: '2026-12' } }))
     expect(post).toHaveBeenCalledWith('/purchases', body, expect.anything())
     expect(patch).toHaveBeenCalledWith('/purchases/p1/cancel', undefined, expect.anything())
     expect(post).toHaveBeenCalledWith('/adjustments', { stockItemId: 'i1', kind: 'loss', qty: 1 }, expect.anything())

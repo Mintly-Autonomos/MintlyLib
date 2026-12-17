@@ -34,6 +34,13 @@ describe('AiClient', () => {
     expect(post).toHaveBeenNthCalledWith(2, '/price-suggestion', {}, expect.anything())
   })
 
+  it('pantry faz POST /pantry com o mês', async () => {
+    const client = new AiClient()
+    const post = jest.spyOn((client as any).http.connection, 'post').mockResolvedValue({ data: { payload: {} } } as any)
+    await client.pantry({ month: '2026-12' }, headers)
+    expect(post).toHaveBeenCalledWith('/pantry', { month: '2026-12' }, expect.anything())
+  })
+
   it('o MasterClient expõe o aiClient', () => {
     expect(new MasterClient().aiClient).toBeInstanceOf(AiClient)
   })
