@@ -123,7 +123,8 @@ export function suggestPurchase (
   const belowMin = min > 0 && p.qtyOnHand < min
   const runsOut = use > 0 && p.qtyOnHand < need
   if (!belowMin && !runsOut) return null
-  const suggestQty = roundQty(Math.max(0, need + min - p.qtyOnHand))
+  // Compra em número redondo da unidade-base (364 g, não 363,333 g).
+  const suggestQty = Math.ceil(roundQty(Math.max(0, need + min - p.qtyOnHand)))
   return suggestQty > 0 ? { suggestQty, daysLeft } : null
 }
 
