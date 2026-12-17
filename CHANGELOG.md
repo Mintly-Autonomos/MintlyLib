@@ -18,6 +18,9 @@ A troca de major marca a fase, não uma quebra: os contratos da v1 continuam igu
   resumo de lotes e vencimento pelo dia de São Paulo (`expiryState`).
 - Formatação: `formatStockQty` e `formatUnitCost` (custo sempre com 2 casas, por kg/L/un).
 - `StockClient` (`/stock`) no `MasterClient`.
+- Ficha técnica e foto do prato (3.1): `recipe`/`photoUpdatedAt` opcionais no prato, `recipeCost` e os métodos do `MenuItemClient`.
+- Baixa pela venda (3.2): `recipeNeeds` (quanto de cada insumo uma venda consome pela ficha) e `missingQty` opcional
+  no `stockMoveSchema` (o que faltou no estoque numa venda — a venda não é barrada).
 
 ## [1.2.0] - 2026-06-10
 
