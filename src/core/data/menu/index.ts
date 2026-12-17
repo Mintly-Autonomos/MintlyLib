@@ -37,6 +37,7 @@ export {
   menuItemRecipeUpdateSchema,
   recipeUnitCost,
   recipeCost,
+  recipeNeeds,
   MENU_PHOTO_MAX_BYTES,
   MENU_PHOTO_MIME_TYPES,
   MENU_PHOTO_MAX_DATA_URL_LENGTH,

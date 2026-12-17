@@ -78,6 +78,26 @@ export function recipeCost (recipe: RecipeLine[], items: Map<string, RecipeStock
   return { total: roundMoney(total), lines }
 }
 
+/**
+ * Quanto de cada insumo uma venda consome: soma, prato a prato, a ficha × a quantidade vendida. Prato sem ficha
+ * não consome nada (como na v1). Devolve insumo → quantidade na unidade-base, sem zeros.
+ */
+export function recipeNeeds (
+  items: Array<{ menuItemId: string; qty: number }>,
+  recipes: Map<string, RecipeLine[] | undefined> | Record<string, RecipeLine[] | undefined>,
+): Map<string, number> {
+  const get = (id: string) => (recipes instanceof Map ? recipes.get(id) : recipes[id])
+  const out = new Map<string, number>()
+  for (const item of items) {
+    if (!(item.qty > 0)) continue
+    for (const line of get(item.menuItemId) ?? []) {
+      out.set(line.stockItemId, roundQty((out.get(line.stockItemId) ?? 0) + line.qty * item.qty))
+    }
+  }
+  for (const [id, qty] of out) if (!(qty > 0)) out.delete(id)
+  return out
+}
+
 /** Tamanho máximo da foto do prato (bytes, já decodificada). O navegador comprime antes de enviar. */
 export const MENU_PHOTO_MAX_BYTES = 512 * 1024
 

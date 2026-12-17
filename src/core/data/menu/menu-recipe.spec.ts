@@ -4,6 +4,7 @@ import {
   menuItemRecipeUpdateSchema,
   RECIPE_LINES_MAX,
   recipeCost,
+  recipeNeeds,
   recipeUnitCost,
 } from './menu-recipe'
 import { menuItemSchema } from './menu-item-schema'
@@ -74,5 +75,18 @@ describe('foto do prato', () => {
     expect(() => menuItemPhotoUpdateSchema.parse({ photo: 'https://x.test/a.jpg' })).toThrow()
     const grande = 'data:image/jpeg;base64,' + 'A'.repeat(MENU_PHOTO_MAX_DATA_URL_LENGTH)
     expect(() => menuItemPhotoUpdateSchema.parse({ photo: grande })).toThrow()
+  })
+})
+
+describe('consumo da venda pela ficha', () => {
+  it('soma prato a prato (ficha × quantidade) e ignora prato sem ficha', () => {
+    const needs = recipeNeeds(
+      [{ menuItemId: 'pizza', qty: 2 }, { menuItemId: 'calzone', qty: 1 }, { menuItemId: 'refri', qty: 3 }],
+      {
+        pizza: [{ stockItemId: 'mus', qty: 150 }, { stockItemId: 'massa', qty: 1 }],
+        calzone: [{ stockItemId: 'mus', qty: 120 }],
+      },
+    )
+    expect(Object.fromEntries(needs)).toEqual({ mus: 420, massa: 2 })
   })
 })

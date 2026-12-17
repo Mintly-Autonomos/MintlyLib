@@ -69,6 +69,11 @@ export const stockMoveSchema = s.object({
   lots: s.array(stockMoveLotSchema),
   /** Compra, venda (movimentação) ou pedido que originou. */
   refId: s.string().optional(),
+  /**
+   * Venda que pediu mais do que havia no estoque: quanto faltou (unidade-base). A venda NÃO é barrada (o
+   * restaurante vendeu de fato); o saldo fica em zero e o aviso aparece para a pessoa conferir ou contar.
+   */
+  missingQty: s.number().min(0).optional(),
   date: s.date().coerce(),
   note: s.string().max(200).optional(),
   audit: auditSchema,
