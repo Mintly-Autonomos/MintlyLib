@@ -9,8 +9,8 @@ const s = new Sapphire()
  * é criado antes de existir um "autor" para referenciar.
  */
 export const auditSchema = s.object({
-  createdAt: s.string(),
-  updatedAt: s.string(),
+  createdAt: s.date().coerce(),
+  updatedAt: s.date().coerce(),
   createdBy: s.string().optional(),
   updatedBy: s.string().optional(),
 })
