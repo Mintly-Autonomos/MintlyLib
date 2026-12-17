@@ -2,6 +2,7 @@ import { Sapphire } from '@ascendance-hub/sapphire-core'
 import { RecordStatus } from '../common/status'
 import { auditSchema } from '../common/audit'
 import { PriceSensitivity } from './sales-profile'
+import { RECIPE_LINES_MAX, recipeLineSchema } from './menu-recipe'
 
 const s = new Sapphire()
 
@@ -30,6 +31,13 @@ export const menuItemSchema = s.object({
   /** Sensibilidade a preço escolhida para ESTE prato (sobrepõe o perfil da categoria). Ausente = a da categoria. */
   priceSensitivity: s.type().enum(PriceSensitivity).optional(),
   status: s.type().enum(RecordStatus),
+  /**
+   * Fase 2 — ficha técnica (opcional). Com ela, `cost` é calculado pela API a partir do custo dos insumos e
+   * não se digita; sem ela, o prato funciona como na v1. Muda só por PUT /menu-items/:id/recipe.
+   */
+  recipe: s.array(recipeLineSchema).max(RECIPE_LINES_MAX).optional(),
+  /** Fase 2 — quando a foto do prato mudou pela última vez (a foto fica em `menu_item_photos`). Ausente = sem foto. */
+  photoUpdatedAt: s.date().coerce().optional(),
   /** Última vez que o VALOR mudou (ou o cadastro, se nunca mudou). */
   priceUpdatedAt: s.date().coerce(),
   /** Última revisão do preço: mudou o valor ou escolheu manter. Base do aviso. */
