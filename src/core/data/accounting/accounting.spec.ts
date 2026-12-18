@@ -5,6 +5,7 @@ import {
   accountantSignupSchema,
   accountingExportSchema,
   accountingInviteSchema,
+  accountingOpeningSchema,
   accountingRequestSchema,
   computeCommission,
 } from './accounting'
@@ -58,5 +59,13 @@ describe('contabilidade (fase 2, parte 7)', () => {
     expect(() => accountingRequestSchema.parse({ restaurantCode: '' })).toThrow()
     expect(() => accountingExportSchema.parse({ month: '2026-1' })).toThrow()
     expect(accountingExportSchema.parse({ month: '2026-11' }).month).toBe('2026-11')
+    const abertura = { activityStart: '2025-03', revenueBeforeMintly: [{ month: '2025-03', amount: 1000 }], reason: 'Contrato social' }
+    expect(accountingOpeningSchema.parse(abertura).activityStart).toBe('2025-03')
+    expect(() => accountingOpeningSchema.parse({ ...abertura, activityStart: '' })).toThrow()
+    expect(() => accountingOpeningSchema.parse({ ...abertura, reason: 'x' })).toThrow()
+    expect(() => accountingOpeningSchema.parse({ ...abertura, reason: 'x'.repeat(201) })).toThrow()
+    expect(() => accountingOpeningSchema.parse({ ...abertura, revenueBeforeMintly: [{ month: '2025-3', amount: 1 }] })).toThrow()
+    expect(() => accountingOpeningSchema.parse({ ...abertura, revenueBeforeMintly: [{ month: '2025-03', amount: -1 }] })).toThrow()
+    expect(() => accountingOpeningSchema.parse({ ...abertura, revenueBeforeMintly: Array.from({ length: 13 }, () => ({ month: '2025-03', amount: 1 })) })).toThrow()
   })
 })

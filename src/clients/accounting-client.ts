@@ -9,9 +9,11 @@ import type {
   AccountingDashboard,
   AccountingEnterResult,
   AccountingExportRequest,
+  AccountingOpeningRequest,
   AccountingPendingLink,
   AccountingRequestRequest,
   RestaurantAccountingView,
+  RestaurantOpeningView,
 } from '../core/data/accounting/accounting'
 
 /** Painel do escritório de contabilidade (fase 2, parte 7). Rotas `/accounting`. */
@@ -83,6 +85,18 @@ export class AccountingClient {
     const response = await this.http.connection.post<ResponseDto<null>>(`/clients/${restaurantId}/exports`, body, withHeaders(headers))
     return response.data
   }
+
+  /** Abertura da empresa do cliente, com o histórico de mudanças. */
+  async opening (restaurantId: string, headers: Headers): Promise<ResponseDto<RestaurantOpeningView>> {
+    const response = await this.http.connection.get<ResponseDto<RestaurantOpeningView>>(`/clients/${restaurantId}/opening`, withHeaders(headers))
+    return response.data
+  }
+
+  /** O escritório corrige a abertura (com motivo; fica no histórico). */
+  async saveOpening (restaurantId: string, body: AccountingOpeningRequest, headers: Headers): Promise<ResponseDto<RestaurantOpeningView>> {
+    const response = await this.http.connection.put<ResponseDto<RestaurantOpeningView>>(`/clients/${restaurantId}/opening`, body, withHeaders(headers))
+    return response.data
+  }
 }
 
 /** Contabilidade do lado do restaurante: código, escritório atual, convites e pedidos. Rotas `/restaurants/me/accounting`. */
@@ -91,6 +105,12 @@ export class RestaurantAccountingClient {
 
   async view (headers: Headers): Promise<ResponseDto<RestaurantAccountingView>> {
     const response = await this.http.connection.get<ResponseDto<RestaurantAccountingView>>('/me/accounting', withHeaders(headers))
+    return response.data
+  }
+
+  /** Abertura da empresa (mantida pelo escritório) e o histórico de mudanças. Só leitura para o restaurante. */
+  async opening (headers: Headers): Promise<ResponseDto<RestaurantOpeningView>> {
+    const response = await this.http.connection.get<ResponseDto<RestaurantOpeningView>>('/me/accounting/opening', withHeaders(headers))
     return response.data
   }
 

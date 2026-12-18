@@ -4,7 +4,7 @@ import { MasterClient } from '../core/client/master-client'
 describe('AccountingClient e RestaurantAccountingClient', () => {
   beforeAll(() => { process.env.BACK_END_URL = 'http://api.test' })
   const headers = { env: 'staging', authorization: 'Bearer t' } as any
-  const spy = (client: any, method: 'get' | 'post') => jest.spyOn(client.http.connection, method).mockResolvedValue({ data: { payload: {} } } as any)
+  const spy = (client: any, method: 'get' | 'post' | 'put') => jest.spyOn(client.http.connection, method).mockResolvedValue({ data: { payload: {} } } as any)
 
   it('rotas do painel do escritório', async () => {
     const c = new AccountingClient()
@@ -35,6 +35,21 @@ describe('AccountingClient e RestaurantAccountingClient', () => {
     expect(post).toHaveBeenCalledWith('/links/l1/end', undefined, expect.anything())
     expect(post).toHaveBeenCalledWith('/clients/r1/enter', undefined, expect.anything())
     expect(post).toHaveBeenCalledWith('/clients/r1/exports', { month: '2026-11' }, expect.anything())
+  })
+
+  it('abertura da empresa: o escritório lê e corrige; o restaurante só lê', async () => {
+    const c = new AccountingClient()
+    const get = spy(c, 'get')
+    const put = spy(c, 'put')
+    const body = { activityStart: '2025-03', revenueBeforeMintly: [{ month: '2025-03', amount: 1000 }], reason: 'Contrato social' }
+    await c.opening('r1', headers)
+    await c.saveOpening('r1', body, headers)
+    expect(get).toHaveBeenCalledWith('/clients/r1/opening', expect.anything())
+    expect(put).toHaveBeenCalledWith('/clients/r1/opening', body, expect.anything())
+    const r = new RestaurantAccountingClient()
+    const rget = spy(r, 'get')
+    await r.opening(headers)
+    expect(rget).toHaveBeenCalledWith('/me/accounting/opening', expect.anything())
   })
 
   it('rotas do restaurante', async () => {
