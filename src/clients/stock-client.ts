@@ -3,6 +3,7 @@ import { HttpBaseClient } from '../core/client/http-base-client'
 import type { Headers } from '../core/data/request/headers'
 import type { StockItem, StockLot, StockMove, StockPurchase } from '../core/data/stock/stock-entity'
 import type { PantryReport } from '../core/data/stock/pantry'
+import type { RegionSuppliersReport, SmartPurchasesReport, StockItemPrices } from '../core/data/stock/smart-purchases'
 import type {
   StockActionResult,
   StockAdjustmentRequest,
@@ -88,6 +89,24 @@ export class StockClient {
   /** Lotes vencendo e vencidos, e insumos abaixo do mínimo. */
   async alerts (headers: Headers): Promise<ResponseDto<StockAlerts>> {
     const response = await this.http.connection.get<ResponseDto<StockAlerts>>('/alerts', withHeaders(headers))
+    return response.data
+  }
+
+  /** Compras inteligentes: gasto de 30 dias por insumo, preço médio e o melhor preço da região. */
+  async smartPurchases (headers: Headers): Promise<ResponseDto<SmartPurchasesReport>> {
+    const response = await this.http.connection.get<ResponseDto<SmartPurchasesReport>>('/smart-purchases', withHeaders(headers))
+    return response.data
+  }
+
+  /** Quanto foi pago por um insumo: histórico, médias com e sem frete, por fornecedor e na região. */
+  async itemPrices (id: string, headers: Headers): Promise<ResponseDto<StockItemPrices>> {
+    const response = await this.http.connection.get<ResponseDto<StockItemPrices>>(`/prices/${id}`, withHeaders(headers))
+    return response.data
+  }
+
+  /** Fornecedores da cidade do restaurante, anônimos (só com 3 ou mais restaurantes). */
+  async regionSuppliers (headers: Headers): Promise<ResponseDto<RegionSuppliersReport>> {
+    const response = await this.http.connection.get<ResponseDto<RegionSuppliersReport>>('/suppliers/region', withHeaders(headers))
     return response.data
   }
 

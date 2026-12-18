@@ -24,6 +24,9 @@ A troca de major marca a fase, não uma quebra: os contratos da v1 continuam igu
 - Despensa (3.3): `PantryReport` (indicadores e os 4 cards), regras `suggestPurchase`, `priceIncrease`, `coverageDays`,
   `formatIncrease` e o texto padrão `pantryCardText`; `StockClient.pantry` (`GET /stock/pantry`) e `AiClient.pantry`
   (`POST /ai/pantry`, plano Premium).
+- Compras inteligentes (3.4): região do restaurante (`region` com UF e cidade, opcional, também no PATCH), contratos
+  `SmartPurchasesReport`, `StockItemPrices` e `RegionSuppliersReport` (comparação anônima, 3+ restaurantes), simulador
+  `simulateSavings`, `normalizeSupplyName`, `partnerSupplierSchema`/`isPartnerFor` e os métodos do `StockClient`.
 
 ## [1.2.0] - 2026-06-10
 

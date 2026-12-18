@@ -85,3 +85,29 @@ export type {
   PantryCardKind,
   PantryReport,
 } from './pantry'
+export {
+  REGION_MIN_RESTAURANTS,
+  SMART_SPEND_WINDOW_DAYS,
+  SMART_PRICE_WINDOW_DAYS,
+  SMART_SIM_MAX_DISCOUNT,
+  normalizeSupplyName,
+  sameRegion,
+  weightedUnitCost,
+  partnerSupplierSchema,
+  isPartnerFor,
+  simulateSavings,
+} from './smart-purchases'
+export type {
+  PartnerSupplier,
+  StockPurchaseLine,
+  SupplierSummary,
+  RegionPrice,
+  StockItemPrices,
+  SmartPurchaseItem,
+  SmartPurchasesReport,
+  RegionSupplierRow,
+  RegionSuppliersReport,
+  SavingsSimInput,
+  SavingsSimDish,
+  SavingsSim,
+} from './smart-purchases'

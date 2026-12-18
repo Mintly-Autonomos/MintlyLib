@@ -1,4 +1,5 @@
 export { Restaurant } from './restaurant-entity'
-export { restaurantSchema, restaurantUpdateSchema, revenueBeforeMintlySchema, REVENUE_BEFORE_MINTLY_MAX, teamMemberSchema, TaxRegime, TEAM_MAX_MEMBERS, TEAM_MAX_WEEKLY_HOURS } from './restaurant-schema'
+export { BRAZIL_UFS, restaurantRegionSchema, restaurantSchema, restaurantUpdateSchema, revenueBeforeMintlySchema, REVENUE_BEFORE_MINTLY_MAX, teamMemberSchema, TaxRegime, TEAM_MAX_MEMBERS, TEAM_MAX_WEEKLY_HOURS } from './restaurant-schema'
 export type { TeamMember } from './restaurant-entity'
+export type { BrazilUf, RestaurantRegion } from './restaurant-schema'
 export * from './restaurant-tax'
