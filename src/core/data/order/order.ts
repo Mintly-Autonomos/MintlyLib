@@ -40,6 +40,18 @@ export const ORDER_PAYMENT_LABEL: Record<OrderPaymentMethod, string> = {
   pix: 'Pix',
 }
 
+/**
+ * Como o pedido foi pago: no caixa (as formas acima) ou na mesa pelo Mercado Pago do restaurante (parte 8b). O
+ * `mercadopago` só vem do aviso confirmado do Mercado Pago: nenhum aparelho escolhe essa forma.
+ */
+export const ORDER_PAID_METHODS = [...ORDER_PAYMENT_METHODS, 'mercadopago'] as const
+export type OrderPaidMethod = typeof ORDER_PAID_METHODS[number]
+
+export const ORDER_PAID_LABEL: Record<OrderPaidMethod, string> = {
+  ...ORDER_PAYMENT_LABEL,
+  mercadopago: 'Mercado Pago',
+}
+
 /** PIN dos aparelhos: 6 dígitos. */
 export const OPERATION_PIN_LENGTH = 6
 /** De quanto em quanto tempo o aparelho consulta os pedidos (a API da Vercel não segura conexão longa). */
@@ -57,6 +69,11 @@ export const canSeeAllOrders = (role: OperationRole): boolean => role !== 'table
 export const canManageOrders = (role: OperationRole): boolean => role === 'kitchen' || role === 'cashier'
 /** Marcar como pago: só o caixa. A mesa nunca. */
 export const canMarkPaid = (role: OperationRole): boolean => role === 'cashier'
+/**
+ * Gerar o link de pagamento do Mercado Pago (parte 8b): mesa (no próprio pedido), garçom e caixa. Quem confirma o
+ * pagamento é o aviso do Mercado Pago, nunca o aparelho.
+ */
+export const canStartCheckout = (role: OperationRole): boolean => role !== 'kitchen'
 
 /** Próximos status possíveis a partir de um status (para a fila da cozinha e do caixa). */
 export function nextOrderStatuses (status: OrderStatus): OrderStatus[] {
@@ -212,8 +229,35 @@ export interface Order {
   createdBy: { accessId: string, role: OperationRole, name: string }
   createdAt: Date
   updatedAt: Date
-  paid: { method: OrderPaymentMethod, at: Date, byName: string, movementId: string } | null
+  /** `receipt`: número do pagamento no Mercado Pago (comprovante), quando pago na mesa. */
+  paid: { method: OrderPaidMethod, at: Date, byName: string, movementId: string, receipt?: string | null } | null
   calls: OrderCall[]
+}
+
+// ── Mercado Pago do restaurante (parte 8b) ────────────────────────────────────
+
+/** O Mercado Pago volta para o site com `code` e `state`; o site manda os dois para a API concluir a conexão. */
+export const mercadoPagoConnectSchema = s.object({
+  code: s.string().min(1, { message: 'Código do Mercado Pago ausente.' }).max(500),
+  state: s.string().min(1, { message: 'Pedido de conexão ausente.' }).max(200),
+})
+export type MercadoPagoConnectRequest = Infer<typeof mercadoPagoConnectSchema>
+
+/** GET /restaurants/me/operation/mercadopago — o token nunca sai da API. */
+export interface MercadoPagoConnectionView {
+  /** A API tem as credenciais do aplicativo do Mintly no Mercado Pago (sem elas, não dá para conectar). */
+  available: boolean
+  connected: boolean
+  /** Id da conta conectada no Mercado Pago. */
+  mpUserId: string | null
+  connectedAt: Date | null
+  /** `false` = conta de teste do Mercado Pago. */
+  liveMode: boolean | null
+}
+
+/** POST /operation/orders/:id/checkout — link do Checkout Pro na conta do restaurante. */
+export interface OrderCheckoutResult {
+  checkoutUrl: string
 }
 
 /** Chamada para este aparelho (sininho), com o pedido de onde veio. */

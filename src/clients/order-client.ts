@@ -2,6 +2,8 @@ import { ResponseDto, withHeaders } from '../core'
 import { HttpBaseClient } from '../core/client/http-base-client'
 import type { Headers } from '../core/data/request/headers'
 import type {
+  MercadoPagoConnectRequest,
+  MercadoPagoConnectionView,
   OperationAccessCreateRequest,
   OperationAccessWithPin,
   OperationCall,
@@ -12,6 +14,7 @@ import type {
   OperationSettingsRequest,
   Order,
   OrderCallRequest,
+  OrderCheckoutResult,
   OrderCreateRequest,
   OrderItemsUpdateRequest,
   OrderPayRequest,
@@ -86,6 +89,12 @@ export class OperationClient {
     return response.data
   }
 
+  /** Link de pagamento do Mercado Pago do restaurante (o pedido vira pago só com o aviso do Mercado Pago). */
+  async checkout (orderId: string, headers: Headers): Promise<ResponseDto<OrderCheckoutResult>> {
+    const response = await this.http.connection.post<ResponseDto<OrderCheckoutResult>>(`/orders/${orderId}/checkout`, {}, withHeaders(headers))
+    return response.data
+  }
+
   /** Chamadas para este aparelho ainda não lidas (sininho). */
   async calls (headers: Headers): Promise<ResponseDto<OperationCall[]>> {
     const response = await this.http.connection.get<ResponseDto<OperationCall[]>>('/calls', withHeaders(headers))
@@ -124,6 +133,29 @@ export class RestaurantOperationClient {
 
   async saveSettings (body: OperationSettingsRequest, headers: Headers): Promise<ResponseDto<RestaurantOperationView>> {
     const response = await this.http.connection.put<ResponseDto<RestaurantOperationView>>('/me/operation/settings', body, withHeaders(headers))
+    return response.data
+  }
+
+  /** Conta do Mercado Pago conectada (sem o token). */
+  async mercadoPago (headers: Headers): Promise<ResponseDto<MercadoPagoConnectionView>> {
+    const response = await this.http.connection.get<ResponseDto<MercadoPagoConnectionView>>('/me/operation/mercadopago', withHeaders(headers))
+    return response.data
+  }
+
+  /** Endereço de autorização do Mercado Pago (o site leva o dono até lá). */
+  async mercadoPagoConnectUrl (headers: Headers): Promise<ResponseDto<{ url: string }>> {
+    const response = await this.http.connection.post<ResponseDto<{ url: string }>>('/me/operation/mercadopago/connect-url', {}, withHeaders(headers))
+    return response.data
+  }
+
+  /** Conclui a conexão com o `code` e o `state` que o Mercado Pago devolveu ao site. */
+  async mercadoPagoConnect (body: MercadoPagoConnectRequest, headers: Headers): Promise<ResponseDto<MercadoPagoConnectionView>> {
+    const response = await this.http.connection.post<ResponseDto<MercadoPagoConnectionView>>('/me/operation/mercadopago/connect', body, withHeaders(headers))
+    return response.data
+  }
+
+  async mercadoPagoDisconnect (headers: Headers): Promise<ResponseDto<MercadoPagoConnectionView>> {
+    const response = await this.http.connection.post<ResponseDto<MercadoPagoConnectionView>>('/me/operation/mercadopago/disconnect', {}, withHeaders(headers))
     return response.data
   }
 }
