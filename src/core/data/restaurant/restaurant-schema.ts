@@ -1,4 +1,5 @@
 import { Sapphire } from '@ascendance-hub/sapphire-core'
+import type { Infer } from '@ascendance-hub/sapphire-core'
 import { auditSchema } from '../common/audit'
 import { MENU_CATEGORY_PROFILES_MAX, menuCategoryProfileSchema } from '../menu/sales-profile'
 
@@ -53,6 +54,20 @@ const revenueBeforeSchema = s.array(revenueBeforeMintlySchema)
 /** Mês de abertura da empresa (`AAAA-MM`); string vazia = não informado. */
 const activityStartSchema = s.string().regex(/^(\d{4}-(0[1-9]|1[0-2]))?$/, { message: 'Mês no formato AAAA-MM.' })
 
+/** As 27 unidades da federação (sigla). */
+export const BRAZIL_UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'] as const
+export type BrazilUf = (typeof BRAZIL_UFS)[number]
+
+/**
+ * Região do restaurante (fase 2, parte 5): UF e cidade. Serve só para comparar preços de insumos com outros
+ * restaurantes da mesma cidade, sempre de forma anônima. Opcional.
+ */
+export const restaurantRegionSchema = s.object({
+  uf: s.type().enum([...BRAZIL_UFS]),
+  city: s.string().min(2, { message: 'Informe a cidade.' }).max(60, { message: 'A cidade deve ter no máximo 60 caracteres.' }),
+})
+export type RestaurantRegion = Infer<typeof restaurantRegionSchema>
+
 const teamSchema = s.array(teamMemberSchema).max(TEAM_MAX_MEMBERS, { message: `No máximo ${TEAM_MAX_MEMBERS} pessoas na equipe.` })
 
 export const restaurantSchema = s.object({
@@ -85,6 +100,8 @@ export const restaurantSchema = s.object({
    * `PUT /menu-items/category-profiles` (dono ou gerente), não pelo PATCH do restaurante. Ausente = nenhum escolhido.
    */
   menuCategoryProfiles: s.array(menuCategoryProfileSchema).max(MENU_CATEGORY_PROFILES_MAX).optional(),
+  /** Fase 2: UF e cidade, para a comparação anônima de preços de insumos. Ausente = não informada. */
+  region: restaurantRegionSchema.optional(),
   audit: auditSchema,
 })
 
@@ -99,4 +116,6 @@ export const restaurantUpdateSchema = s.object({
   activityStart: activityStartSchema,
   /** Substitui a lista inteira ([] apaga). */
   revenueBeforeMintly: revenueBeforeSchema,
+  /** Fase 2: UF e cidade; `null` apaga. */
+  region: restaurantRegionSchema,
 }).partial()
