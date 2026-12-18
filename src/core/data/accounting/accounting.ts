@@ -200,3 +200,54 @@ export function computeCommission (payments: readonly CommissionPayment[]): { li
     totalCents: lines.reduce((sum, l) => sum + l.commissionCents, 0),
   }
 }
+
+/**
+ * Abertura da empresa (Simples Nacional, CGSN 140/2018, art. 22). Desde a fase 2, quem mantém é o escritório:
+ * - ao ativar o vínculo, se o restaurante ainda não tem abertura, o mês do vínculo vira o mês de abertura;
+ * - o escritório vinculado pode corrigir o mês e o faturamento dos meses antes do Mintly, sempre com um motivo;
+ * - o dono só vê. Toda mudança fica no histórico (`ActivityStartChange`), que não se apaga.
+ */
+export const ACCOUNTING_OPENING_REASON_MAX = 200
+
+const OPENING_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+
+/** PUT /accounting/clients/:restaurantId/opening — correção feita pelo escritório. */
+export const accountingOpeningSchema = s.object({
+  activityStart: s.string().regex(OPENING_MONTH, { message: 'Informe o mês de abertura (AAAA-MM).' }),
+  revenueBeforeMintly: s.array(s.object({
+    month: s.string().regex(OPENING_MONTH, { message: 'Mês no formato AAAA-MM.' }),
+    amount: s.number().min(0, { message: 'O faturamento não pode ser negativo.' }),
+  })).max(12, { message: 'No máximo 12 meses.' }),
+  reason: s.string()
+    .min(3, { message: 'Explique o motivo da correção.' })
+    .max(ACCOUNTING_OPENING_REASON_MAX, { message: `O motivo deve ter no máximo ${ACCOUNTING_OPENING_REASON_MAX} caracteres.` }),
+})
+export type AccountingOpeningRequest = Infer<typeof accountingOpeningSchema>
+
+/** Quem mudou a abertura: o próprio sistema, ao ativar o vínculo, ou o escritório. */
+export type ActivityStartChangeSource = 'link' | 'accountant'
+
+export interface OpeningValues {
+  /** `AAAA-MM`; vazio = não informado. */
+  activityStart: string
+  revenueBeforeMintly: Array<{ month: string, amount: number }>
+}
+
+/** Uma linha do histórico da abertura (só cresce; nada se apaga). */
+export interface ActivityStartChange {
+  id: string
+  at: Date
+  source: ActivityStartChangeSource
+  firmName: string
+  /** Quem do escritório corrigiu; `null` no preenchimento automático do vínculo. */
+  byName: string | null
+  before: OpeningValues
+  after: OpeningValues
+  reason: string | null
+}
+
+/** GET /accounting/clients/:restaurantId/opening e GET /restaurants/me/accounting/opening. */
+export interface RestaurantOpeningView extends OpeningValues {
+  /** Do mais recente ao mais antigo. */
+  history: ActivityStartChange[]
+}
