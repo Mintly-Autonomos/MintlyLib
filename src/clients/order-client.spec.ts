@@ -1,0 +1,68 @@
+import { OperationClient, RestaurantOperationClient } from './order-client'
+import { MasterClient } from '../core/client/master-client'
+
+describe('OperationClient e RestaurantOperationClient', () => {
+  beforeAll(() => { process.env.BACK_END_URL = 'http://api.test' })
+  const headers = { env: 'staging', authorization: 'Bearer t' } as any
+  const spy = (client: any, method: 'get' | 'post' | 'put' | 'patch') => jest.spyOn(client.http.connection, method).mockResolvedValue({ data: { payload: {} } } as any)
+
+  it('rotas dos aparelhos', async () => {
+    const c = new OperationClient()
+    const get = spy(c, 'get')
+    const post = spy(c, 'post')
+    const put = spy(c, 'put')
+    const patch = spy(c, 'patch')
+    const items = [{ menuItemId: 'm1', qty: 2, note: 'sem cebola' }]
+    await c.login({ restaurantCode: 'RST-ABC234', pin: '123456' }, headers)
+    await c.refresh('r', headers)
+    await c.logout('r', headers)
+    await c.me(headers)
+    await c.menu(headers)
+    await c.menuPhoto('m1', headers)
+    await c.orders(headers)
+    await c.create({ table: '4', items }, headers)
+    await c.updateItems('o1', { items }, headers)
+    await c.setStatus('o1', { status: 'preparing' }, headers)
+    await c.call('o1', { message: 'Pode buscar' }, headers)
+    await c.pay('o1', { method: 'pix' }, headers)
+    await c.calls(headers)
+    await c.readCall('o1', 'c1', headers)
+    expect(post).toHaveBeenCalledWith('/auth/login', { restaurantCode: 'RST-ABC234', pin: '123456' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/auth/refresh', { refreshToken: 'r' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/auth/logout', { refreshToken: 'r' }, expect.anything())
+    expect(get).toHaveBeenCalledWith('/me', expect.anything())
+    expect(get).toHaveBeenCalledWith('/menu', expect.anything())
+    expect(get).toHaveBeenCalledWith('/menu/m1/photo', expect.anything())
+    expect(get).toHaveBeenCalledWith('/orders', expect.anything())
+    expect(post).toHaveBeenCalledWith('/orders', { table: '4', items }, expect.anything())
+    expect(put).toHaveBeenCalledWith('/orders/o1/items', { items }, expect.anything())
+    expect(patch).toHaveBeenCalledWith('/orders/o1/status', { status: 'preparing' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/orders/o1/calls', { message: 'Pode buscar' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/orders/o1/pay', { method: 'pix' }, expect.anything())
+    expect(get).toHaveBeenCalledWith('/calls', expect.anything())
+    expect(post).toHaveBeenCalledWith('/orders/o1/calls/c1/read', {}, expect.anything())
+  })
+
+  it('rotas do dono', async () => {
+    const c = new RestaurantOperationClient()
+    const get = spy(c, 'get')
+    const post = spy(c, 'post')
+    const put = spy(c, 'put')
+    await c.view(headers)
+    await c.createAccess({ role: 'table', name: 'Tablet 4', table: '4' }, headers)
+    await c.newPin('a1', headers)
+    await c.revokeAccess('a1', headers)
+    await c.saveSettings({ accountId: 'acc', categoryId: 'cat' }, headers)
+    expect(get).toHaveBeenCalledWith('/me/operation', expect.anything())
+    expect(post).toHaveBeenCalledWith('/me/operation/accesses', { role: 'table', name: 'Tablet 4', table: '4' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/me/operation/accesses/a1/pin', {}, expect.anything())
+    expect(post).toHaveBeenCalledWith('/me/operation/accesses/a1/revoke', {}, expect.anything())
+    expect(put).toHaveBeenCalledWith('/me/operation/settings', { accountId: 'acc', categoryId: 'cat' }, expect.anything())
+  })
+
+  it('o MasterClient expõe os dois', () => {
+    const m = new MasterClient()
+    expect(m.operationClient).toBeInstanceOf(OperationClient)
+    expect(m.restaurantOperationClient).toBeInstanceOf(RestaurantOperationClient)
+  })
+})

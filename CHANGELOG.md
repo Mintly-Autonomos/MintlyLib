@@ -32,6 +32,10 @@ A troca de major marca a fase, não uma quebra: os contratos da v1 continuam igu
   vínculo escritório-restaurante por convite do dono (e-mail ou código do escritório) ou pedido do escritório (código do
   restaurante), painel (`AccountingDashboard` com avisos, comissão e ganhos), `computeCommission` (15% nos 12 primeiros
   meses pagos, 10% depois), nível de acesso `accountant` só leitura (`canWrite`), `AccountingClient` e `RestaurantAccountingClient`.
+- Pedidos (3.7): aparelhos de operação (mesa, garçom, cozinha e caixa, com código do restaurante e PIN de 6 dígitos),
+  pedido com status recebido → em preparo → pronto, observação por prato, chamada para o aparelho que fez o pedido,
+  pagamento no caixa (dinheiro, débito, crédito ou Pix), regras `canCreateOrder`, `canSeeAllOrders`, `canManageOrders`,
+  `canMarkPaid` (a mesa nunca), `nextOrderStatuses` e `orderTotal`; `OperationClient` e `RestaurantOperationClient`.
 - Compras inteligentes (3.4): região do restaurante (`region` com UF e cidade, opcional, também no PATCH), contratos
   `SmartPurchasesReport`, `StockItemPrices` e `RegionSuppliersReport` (comparação anônima, 3+ restaurantes), simulador
   `simulateSavings`, `normalizeSupplyName`, `partnerSupplierSchema`/`isPartnerFor` e os métodos do `StockClient`.
