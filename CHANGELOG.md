@@ -21,6 +21,9 @@ A troca de major marca a fase, não uma quebra: os contratos da v1 continuam igu
 - Ficha técnica e foto do prato (3.1): `recipe`/`photoUpdatedAt` opcionais no prato, `recipeCost` e os métodos do `MenuItemClient`.
 - Baixa pela venda (3.2): `recipeNeeds` (quanto de cada insumo uma venda consome pela ficha) e `missingQty` opcional
   no `stockMoveSchema` (o que faltou no estoque numa venda — a venda não é barrada).
+- Despensa (3.3): `PantryReport` (indicadores e os 4 cards), regras `suggestPurchase`, `priceIncrease`, `coverageDays`,
+  `formatIncrease` e o texto padrão `pantryCardText`; `StockClient.pantry` (`GET /stock/pantry`) e `AiClient.pantry`
+  (`POST /ai/pantry`, plano Premium).
 
 ## [1.2.0] - 2026-06-10
 

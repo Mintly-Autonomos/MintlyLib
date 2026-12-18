@@ -6,6 +6,7 @@ export {
   AI_INSIGHT_PAGES,
   aiInsightsRequestSchema,
   aiPriceSuggestionRequestSchema,
+  aiPantryRequestSchema,
 } from './ai-schema'
 export type {
   AiInsightPage,
@@ -15,4 +16,6 @@ export type {
   AiInsightText,
   AiInsightsResponse,
   AiPriceSuggestion,
+  AiPantryRequest,
+  AiPantryResponse,
 } from './ai-schema'

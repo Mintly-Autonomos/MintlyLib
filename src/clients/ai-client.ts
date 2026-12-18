@@ -4,6 +4,8 @@ import type { Headers } from '../core/data/request/headers'
 import type {
   AiInsightsRequest,
   AiInsightsResponse,
+  AiPantryRequest,
+  AiPantryResponse,
   AiPriceSuggestion,
   AiPriceSuggestionRequest,
   AiUsage,
@@ -26,6 +28,12 @@ export class AiClient {
   /** Reescreve o título e a descrição dos insights da tela, adaptados ao restaurante. */
   async insights (body: AiInsightsRequest, headers: Headers): Promise<ResponseDto<AiInsightsResponse>> {
     const response = await this.http.connection.post<ResponseDto<AiInsightsResponse>>('/insights', body, withHeaders(headers))
+    return response.data
+  }
+
+  /** Reescreve o texto dos cards da Despensa (os números vêm do servidor, pelo token). */
+  async pantry (body: AiPantryRequest, headers: Headers): Promise<ResponseDto<AiPantryResponse>> {
+    const response = await this.http.connection.post<ResponseDto<AiPantryResponse>>('/pantry', body, withHeaders(headers))
     return response.data
   }
 

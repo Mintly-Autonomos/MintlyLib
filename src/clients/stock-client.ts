@@ -2,6 +2,7 @@ import { ResponseDto, withHeaders } from '../core'
 import { HttpBaseClient } from '../core/client/http-base-client'
 import type { Headers } from '../core/data/request/headers'
 import type { StockItem, StockLot, StockMove, StockPurchase } from '../core/data/stock/stock-entity'
+import type { PantryReport } from '../core/data/stock/pantry'
 import type {
   StockActionResult,
   StockAdjustmentRequest,
@@ -87,6 +88,12 @@ export class StockClient {
   /** Lotes vencendo e vencidos, e insumos abaixo do mínimo. */
   async alerts (headers: Headers): Promise<ResponseDto<StockAlerts>> {
     const response = await this.http.connection.get<ResponseDto<StockAlerts>>('/alerts', withHeaders(headers))
+    return response.data
+  }
+
+  /** Despensa: indicadores do estoque e os 4 cards (o que comprar, o que usar, preço que subiu, desperdício). `month` = AAAA-MM. */
+  async pantry (headers: Headers, month?: string): Promise<ResponseDto<PantryReport>> {
+    const response = await this.http.connection.get<ResponseDto<PantryReport>>('/pantry', withHeaders(headers, month ? { params: { month } } : {}))
     return response.data
   }
 }
