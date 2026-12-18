@@ -28,6 +28,10 @@ A troca de major marca a fase, não uma quebra: os contratos da v1 continuam igu
   histórico, banimento com motivo, troca de dono), comunicados (`Announcement`, `UserNotification`), logs (`PlatformLogEntry`),
   tempo das chamadas (`percentile`, `RouteStatRow`) e cadastro dos fornecedores parceiros. `restaurants.ban` opcional.
   Clients novos: `PlatformClient` e `NotificationClient` (também no `MasterClient`).
+- Contabilidade (3.6): conta do escritório (`accountantSignupSchema`, `AccountantLoginResult`, papel `accountant`),
+  vínculo escritório-restaurante por convite do dono (e-mail ou código do escritório) ou pedido do escritório (código do
+  restaurante), painel (`AccountingDashboard` com avisos, comissão e ganhos), `computeCommission` (15% nos 12 primeiros
+  meses pagos, 10% depois), nível de acesso `accountant` só leitura (`canWrite`), `AccountingClient` e `RestaurantAccountingClient`.
 - Compras inteligentes (3.4): região do restaurante (`region` com UF e cidade, opcional, também no PATCH), contratos
   `SmartPurchasesReport`, `StockItemPrices` e `RegionSuppliersReport` (comparação anônima, 3+ restaurantes), simulador
   `simulateSavings`, `normalizeSupplyName`, `partnerSupplierSchema`/`isPartnerFor` e os métodos do `StockClient`.
