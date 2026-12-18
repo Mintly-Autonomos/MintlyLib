@@ -1,0 +1,65 @@
+import { PlatformClient } from './platform-client'
+import { NotificationClient } from './notification-client'
+import { MasterClient } from '../core/client/master-client'
+
+describe('PlatformClient e NotificationClient', () => {
+  beforeAll(() => { process.env.BACK_END_URL = 'http://api.test' })
+  const headers = { env: 'staging', authorization: 'Bearer t' } as any
+  const spy = (client: any, method: 'get' | 'post' | 'patch') => jest.spyOn(client.http.connection, method).mockResolvedValue({ data: { payload: {} } } as any)
+
+  it('rotas do painel', async () => {
+    const c = new PlatformClient()
+    const get = spy(c, 'get')
+    const post = spy(c, 'post')
+    const patch = spy(c, 'patch')
+    await c.login({ email: 'a@b.c', password: 'x' }, headers)
+    await c.refresh('r', headers)
+    await c.logout('r', headers)
+    await c.me(headers)
+    await c.restaurants({ search: 'cantina', page: 2 }, headers)
+    await c.restaurant('r1', headers)
+    await c.ban('r1', { reason: 'Fraude no cartão' }, headers)
+    await c.unban('r1', headers)
+    await c.changeOwner('r1', { userId: 'u2' }, headers)
+    await c.announcements(headers)
+    await c.createAnnouncement({ title: 'Oi', body: 'Novidade no Mintly', email: true, bell: true }, headers)
+    await c.logs({ kind: 'error' }, headers)
+    await c.performance(headers, '2026-12-17')
+    await c.performance(headers)
+    await c.partnerSuppliers(headers)
+    await c.createPartnerSupplier({ name: 'Atacadão' }, headers)
+    await c.updatePartnerSupplier('p1', { active: false }, headers)
+    expect(post).toHaveBeenCalledWith('/auth/login', { email: 'a@b.c', password: 'x' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/auth/refresh', { refreshToken: 'r' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/auth/logout', { refreshToken: 'r' }, expect.anything())
+    expect(get).toHaveBeenCalledWith('/me', expect.anything())
+    expect(get).toHaveBeenCalledWith('/restaurants', expect.objectContaining({ params: { search: 'cantina', page: 2 } }))
+    expect(get).toHaveBeenCalledWith('/restaurants/r1', expect.anything())
+    expect(post).toHaveBeenCalledWith('/restaurants/r1/ban', { reason: 'Fraude no cartão' }, expect.anything())
+    expect(post).toHaveBeenCalledWith('/restaurants/r1/unban', undefined, expect.anything())
+    expect(post).toHaveBeenCalledWith('/restaurants/r1/owner', { userId: 'u2' }, expect.anything())
+    expect(get).toHaveBeenCalledWith('/announcements', expect.anything())
+    expect(post).toHaveBeenCalledWith('/announcements', expect.objectContaining({ title: 'Oi' }), expect.anything())
+    expect(get).toHaveBeenCalledWith('/logs', expect.objectContaining({ params: { kind: 'error' } }))
+    expect(get).toHaveBeenCalledWith('/performance', expect.objectContaining({ params: { day: '2026-12-17' } }))
+    expect(get).toHaveBeenCalledWith('/partner-suppliers', expect.anything())
+    expect(post).toHaveBeenCalledWith('/partner-suppliers', { name: 'Atacadão' }, expect.anything())
+    expect(patch).toHaveBeenCalledWith('/partner-suppliers/p1', { active: false }, expect.anything())
+  })
+
+  it('sininho', async () => {
+    const c = new NotificationClient()
+    const get = spy(c, 'get')
+    const post = spy(c, 'post')
+    await c.list(headers)
+    await c.markRead('n1', headers)
+    expect(get).toHaveBeenCalledWith('', expect.anything())
+    expect(post).toHaveBeenCalledWith('/n1/read', undefined, expect.anything())
+  })
+
+  it('o MasterClient expõe os dois', () => {
+    const m = new MasterClient()
+    expect(m.platformClient).toBeInstanceOf(PlatformClient)
+    expect(m.notificationClient).toBeInstanceOf(NotificationClient)
+  })
+})

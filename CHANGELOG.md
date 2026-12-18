@@ -24,6 +24,10 @@ A troca de major marca a fase, não uma quebra: os contratos da v1 continuam igu
 - Despensa (3.3): `PantryReport` (indicadores e os 4 cards), regras `suggestPurchase`, `priceIncrease`, `coverageDays`,
   `formatIncrease` e o texto padrão `pantryCardText`; `StockClient.pantry` (`GET /stock/pantry`) e `AiClient.pantry`
   (`POST /ai/pantry`, plano Premium).
+- Painel do administrador (3.5): contratos do login próprio (`PlatformLoginRequest/Result`), restaurantes (`PlatformRestaurantRow/Detail`,
+  histórico, banimento com motivo, troca de dono), comunicados (`Announcement`, `UserNotification`), logs (`PlatformLogEntry`),
+  tempo das chamadas (`percentile`, `RouteStatRow`) e cadastro dos fornecedores parceiros. `restaurants.ban` opcional.
+  Clients novos: `PlatformClient` e `NotificationClient` (também no `MasterClient`).
 - Compras inteligentes (3.4): região do restaurante (`region` com UF e cidade, opcional, também no PATCH), contratos
   `SmartPurchasesReport`, `StockItemPrices` e `RegionSuppliersReport` (comparação anônima, 3+ restaurantes), simulador
   `simulateSavings`, `normalizeSupplyName`, `partnerSupplierSchema`/`isPartnerFor` e os métodos do `StockClient`.

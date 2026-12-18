@@ -102,6 +102,8 @@ export const restaurantSchema = s.object({
   menuCategoryProfiles: s.array(menuCategoryProfileSchema).max(MENU_CATEGORY_PROFILES_MAX).optional(),
   /** Fase 2: UF e cidade, para a comparação anônima de preços de insumos. Ausente = não informada. */
   region: restaurantRegionSchema.optional(),
+  /** Fase 2, parte 6: banido pelo administrador do sistema (bloqueia o login de todos). Ausente = liberado. */
+  ban: s.object({ at: s.date().coerce(), reason: s.string(), byName: s.string() }).optional(),
   audit: auditSchema,
 })
 
